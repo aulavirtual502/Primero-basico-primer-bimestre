@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego Educativo: Internet y Navegadores</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, #ff7e5f, #feb47b, #86fde8, #acb6e5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #e3f2fd;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            border: 3px solid transparent;
+        }
+        
+        #answers-panel {
+            background: linear-gradient(145deg, #f5f7fa, #e4e8f0);
+            border-color: #36D1DC;
+        }
+        
+        #questions-panel {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-color: #FF416C;
+        }
+        
+        .panel h2 {
+            font-size: 1.9rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        #answers-panel h2 {
+            color: #1a2980;
+            border-bottom-color: #36D1DC;
+        }
+        
+        #questions-panel h2 {
+            color: #ff416c;
+            border-bottom-color: #ff4b2b;
+        }
+        
+        .panel h2 i {
+            font-size: 1.7rem;
+        }
+        
+        .items-container {
+            flex-grow: 1;
+            min-height: 380px;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        #answers-container {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 3px dashed #64b5f6;
+        }
+        
+        #questions-container {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+            border: 3px dashed #f06292;
+        }
+        
+        .item {
+            border-radius: 12px;
+            padding: 18px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 1.05rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .answer-item {
+            background: linear-gradient(135deg, #e1f5fe, #b3e5fc);
+            border-left: 6px solid #0288d1;
+            color: #01579b;
+        }
+        
+        .question-item {
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+            border-left: 6px solid #7b1fa2;
+            color: #4a148c;
+        }
+        
+        .item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .item.dragging {
+            opacity: 0.8;
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+        
+        .item.dropped {
+            cursor: default;
+        }
+        
+        .item.correct-match {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-left-color: #2e7d32;
+            color: #1b5e20;
+        }
+        
+        .item.incorrect-match {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border-left-color: #c62828;
+            color: #b71c1c;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 16px 35px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.4);
+        }
+        
+        #check-btn {
+            background: linear-gradient(to right, #36D1DC, #5B86E5);
+            color: white;
+        }
+        
+        #check-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(54, 209, 220, 0.4);
+        }
+        
+        .score-board {
+            background: linear-gradient(135deg, #ffffff, #f5f5f5);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+            margin-top: 15px;
+            border: 3px solid #e0e0e0;
+        }
+        
+        .score-board h3 {
+            color: #1a2980;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 130px;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        #correct-count {
+            color: #00c853;
+            text-shadow: 2px 2px 4px rgba(0, 200, 83, 0.2);
+        }
+        
+        #incorrect-count {
+            color: #ff3d00;
+            text-shadow: 2px 2px 4px rgba(255, 61, 0, 0.2);
+        }
+        
+        #total-count {
+            color: #2962ff;
+            text-shadow: 2px 2px 4px rgba(41, 98, 255, 0.2);
+        }
+        
+        .score-label {
+            font-size: 1.1rem;
+            color: #555;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.2rem;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.success {
+            background: linear-gradient(to right, #00c853, #64dd17);
+            color: white;
+            display: block;
+        }
+        
+        .feedback.error {
+            background: linear-gradient(to right, #ff3d00, #ff9100);
+            color: white;
+            display: block;
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+            border: 3px solid #e0e0e0;
+        }
+        
+        .instructions h3 {
+            color: #1a2980;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 25px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+        
+        .instructions li {
+            margin-bottom: 15px;
+            padding-left: 10px;
+        }
+        
+        .match-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .match-correct {
+            background: linear-gradient(135deg, #00c853, #64dd17);
+            color: white;
+        }
+        
+        .match-incorrect {
+            background: linear-gradient(135deg, #ff3d00, #ff9100);
+            color: white;
+        }
+        
+        .dragover {
+            background-color: rgba(100, 181, 246, 0.3) !important;
+            transform: scale(1.02);
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .panel {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            button {
+                padding: 14px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .score-container {
+                gap: 25px;
+            }
+            
+            .score-item {
+                min-width: 110px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 320px;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .panel h2 {
+                font-size: 1.6rem;
+            }
+            
+            .item {
+                padding: 15px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-globe-americas"></i> Internet y Navegadores</h1>
+            <p class="subtitle">Arrastra cada respuesta a su pregunta correspondiente. ¡Demuestra lo que sabes sobre Internet!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="panel" id="answers-panel">
+                <h2><i class="fas fa-hand-point-up"></i> Respuestas</h2>
+                <div class="items-container" id="answers-container">
+                    <!-- Las respuestas se cargarán aquí -->
+                </div>
+            </div>
+            
+            <div class="panel" id="questions-panel">
+                <h2><i class="fas fa-question-circle"></i> Preguntas</h2>
+                <div class="items-container" id="questions-container">
+                    <!-- Las preguntas se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">
+                <i class="fas fa-redo-alt"></i> Reiniciar Juego
+            </button>
+            <button id="check-btn">
+                <i class="fas fa-check-circle"></i> Verificar Respuestas
+            </button>
+        </div>
+        
+        <div class="score-board">
+            <h3><i class="fas fa-trophy"></i> Puntuación</h3>
+            <div class="score-container">
+                <div class="score-item">
+                    <div class="score-value" id="correct-count">0</div>
+                    <div class="score-label">Correctas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="total-count">10</div>
+                    <div class="score-label">Total Preguntas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="incorrect-count">0</div>
+                    <div class="score-label">Incorrectas</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instrucciones</h3>
+            <ol>
+                <li>Arrastra cada <strong>respuesta</strong> desde el panel izquierdo y suéltala sobre la <strong>pregunta</strong> correcta en el panel derecho.</li>
+                <li>Cada respuesta solo puede emparejarse con una pregunta.</li>
+                <li>Haz clic en <strong>"Verificar Respuestas"</strong> para comprobar tus resultados.</li>
+                <li>Usa <strong>"Reiniciar Juego"</strong> para barajar las preguntas y empezar de nuevo.</li>
+                <li>Las respuestas correctas se mostrarán en verde y las incorrectas en rojo.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Datos del juego: preguntas y respuestas (solo las respuestas correctas)
+        // NOTA: Se ha eliminado la pregunta 4 (¿Cuál de los siguientes NO es un ejemplo de servicio común de Internet mencionado?)
+        const gameData = [
+            {
+                id: 1,
+                question: "Internet se define principalmente como:",
+                answer: "Una red mundial de computadoras conectadas entre sí, que permite compartir información y servicios."
+            },
+            {
+                id: 2,
+                question: "¿Qué elementos físicos permiten que la información viaje a través de Internet?",
+                answer: "Cables, antenas y satélites que conectan servidores y dispositivos."
+            },
+            {
+                id: 3,
+                question: "Cuando escribes una dirección web, tu computadora envía una solicitud a:",
+                answer: "Un servidor que guarda la información de esa página web."
+            },
+            {
+                id: 4,
+                question: "Para acceder a Internet y visitar páginas web, necesitas:",
+                answer: "Un programa especial llamado navegador web."
+            },
+            {
+                id: 5,
+                question: "¿Cuál de estos es un ejemplo de navegador web?",
+                answer: "Microsoft Edge"
+            },
+            {
+                id: 6,
+                question: "La función principal de la barra de direcciones en un navegador es:",
+                answer: "Escribir la dirección web del sitio que quieres visitar y realizar búsquedas."
+            },
+            {
+                id: 7,
+                question: "Las pestañas en un navegador permiten:",
+                answer: "Abrir varias páginas web al mismo tiempo dentro de la misma ventana."
+            },
+            {
+                id: 8,
+                question: "La principal diferencia entre un navegador y un buscador es que:",
+                answer: "El navegador es el programa para entrar a Internet, y el buscador es una página web dentro de él que ayuda a encontrar información."
+            },
+            {
+                id: 9,
+                question: "¿Cuál de las siguientes opciones es un ejemplo de buscador web?",
+                answer: "Google (el sitio de búsqueda)"
+            },
+            {
+                id: 10,
+                question: "Un principio importante para el uso de Internet mencionado en el video es:",
+                answer: "Usarlo con responsabilidad, buscando información confiable y cuidando los datos personales."
+            }
+        ];
+
+        // Variables globales del juego
+        let questions = [];
+        let answers = [];
+        let draggedItem = null;
+        let matches = {};
+        let correctMatches = 0;
+        let incorrectMatches = 0;
+
+        // Inicializar el juego
+        function initGame() {
+            // Mezclar las preguntas y respuestas aleatoriamente
+            const shuffledData = [...gameData].sort(() => Math.random() - 0.5);
+            
+            // Separar preguntas y respuestas
+            questions = shuffledData.map(item => ({
+                id: item.id,
+                text: item.question,
+                correctAnswer: item.answer
+            }));
+            
+            answers = shuffledData.map(item => ({
+                id: item.id,
+                text: item.answer,
+                correctQuestion: item.question
+            }));
+            
+            // Mezclar las respuestas por separado
+            answers = answers.sort(() => Math.random() - 0.5);
+            
+            // Reiniciar emparejamientos
+            matches = {};
+            correctMatches = 0;
+            incorrectMatches = 0;
+            
+            // Actualizar la interfaz
+            renderGame();
+            updateScore();
+            
+            // Ocultar feedback
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        // Renderizar preguntas y respuestas
+        function renderGame() {
+            const questionsContainer = document.getElementById('questions-container');
+            const answersContainer = document.getElementById('answers-container');
+            
+            // Limpiar contenedores
+            questionsContainer.innerHTML = '';
+            answersContainer.innerHTML = '';
+            
+            // Renderizar respuestas (izquierda)
+            answers.forEach(item => {
+                const answerElement = document.createElement('div');
+                answerElement.className = 'item answer-item';
+                answerElement.id = `answer-${item.id}`;
+                answerElement.textContent = item.text;
+                answerElement.draggable = true;
+                answerElement.dataset.id = item.id;
+                
+                // Agregar indicador si ya está emparejado
+                const matchedQuestionId = Object.keys(matches).find(key => matches[key].answerId === item.id);
+                if (matchedQuestionId) {
+                    const matchStatus = matches[matchedQuestionId].correct ? 'correct-match' : 'incorrect-match';
+                    answerElement.classList.add('dropped', matchStatus);
+                    
+                    const indicator = document.createElement('div');
+                    indicator.className = `match-indicator ${matches[matchedQuestionId].correct ? 'match-correct' : 'match-incorrect'}`;
+                    indicator.textContent = matches[matchedQuestionId].correct ? '✓' : '✗';
+                    answerElement.appendChild(indicator);
+                }
+                
+                answersContainer.appendChild(answerElement);
+            });
+            
+            // Renderizar preguntas (derecha)
+            questions.forEach(item => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'item question-item';
+                questionElement.id = `question-${item.id}`;
+                questionElement.textContent = item.text;
+                questionElement.dataset.id = item.id;
+                
+                // Si ya hay un emparejamiento, mostrar la respuesta emparejada
+                if (matches[item.id]) {
+                    const matchStatus = matches[item.id].correct ? 'correct-match' : 'incorrect-match';
+                    questionElement.classList.add('dropped', matchStatus);
+                    
+                    const indicator = document.createElement('div');
+                    indicator.className = `match-indicator ${matches[item.id].correct ? 'match-correct' : 'match-incorrect'}`;
+                    indicator.textContent = matches[item.id].correct ? '✓' : '✗';
+                    questionElement.appendChild(indicator);
+                    
+                    // Mostrar la respuesta emparejada
+                    const matchedAnswer = answers.find(a => a.id == matches[item.id].answerId);
+                    const answerLabel = document.createElement('div');
+                    answerLabel.style.fontSize = '1rem';
+                    answerLabel.style.color = matches[item.id].correct ? '#2e7d32' : '#c62828';
+                    answerLabel.style.marginTop = '12px';
+                    answerLabel.style.fontWeight = '600';
+                    answerLabel.style.fontStyle = 'italic';
+                    answerLabel.textContent = `Respuesta: ${matchedAnswer.text}`;
+                    questionElement.appendChild(answerLabel);
+                }
+                
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // Agregar event listeners para arrastrar y soltar
+            setupDragAndDrop();
+        }
+
+        // Configurar eventos de arrastrar y soltar
+        function setupDragAndDrop() {
+            // Elementos arrastrables (respuestas)
+            const draggables = document.querySelectorAll('.answer-item');
+            // Elementos donde se pueden soltar (preguntas)
+            const droppables = document.querySelectorAll('.question-item');
+            
+            // Eventos para elementos arrastrables
+            draggables.forEach(item => {
+                // Solo permitir arrastrar si no está ya emparejado
+                if (!item.classList.contains('dropped')) {
+                    item.addEventListener('dragstart', handleDragStart);
+                    item.addEventListener('dragend', handleDragEnd);
+                } else {
+                    item.draggable = false;
+                }
+            });
+            
+            // Eventos para elementos donde se pueden soltar
+            droppables.forEach(item => {
+                // Solo permitir soltar si no está ya emparejado
+                if (!item.classList.contains('dropped')) {
+                    item.addEventListener('dragover', handleDragOver);
+                    item.addEventListener('dragenter', handleDragEnter);
+                    item.addEventListener('dragleave', handleDragLeave);
+                    item.addEventListener('drop', handleDrop);
+                }
+            });
+        }
+
+        // Manejadores de eventos de arrastrar y soltar
+        function handleDragStart(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.dataset.id);
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedItem = null;
+            
+            // Remover clase dragover de todos los elementos
+            document.querySelectorAll('.question-item').forEach(item => {
+                item.classList.remove('dragover');
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            // Solo resaltar si no tiene ya un emparejamiento
+            if (!this.classList.contains('dropped')) {
+                this.classList.add('dragover');
+            }
+        }
+
+        function handleDragLeave() {
+            this.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            
+            // Solo permitir soltar si no está ya emparejado
+            if (this.classList.contains('dropped') || !draggedItem) return;
+            
+            const answerId = parseInt(draggedItem.dataset.id);
+            const questionId = parseInt(this.dataset.id);
+            
+            // Verificar si ya existe un emparejamiento para esta pregunta
+            if (matches[questionId]) return;
+            
+            // Verificar si ya existe un emparejamiento para esta respuesta
+            const existingMatch = Object.values(matches).find(match => match.answerId === answerId);
+            if (existingMatch) return;
+            
+            // Verificar si el emparejamiento es correcto
+            const correctAnswerId = questions.find(q => q.id === questionId).id;
+            const isCorrect = correctAnswerId === answerId;
+            
+            // Guardar el emparejamiento
+            matches[questionId] = {
+                answerId: answerId,
+                correct: isCorrect
+            };
+            
+            // Actualizar contadores
+            if (isCorrect) {
+                correctMatches++;
+            } else {
+                incorrectMatches++;
+            }
+            
+            // Actualizar la interfaz
+            renderGame();
+            updateScore();
+        }
+
+        // Actualizar el marcador
+        function updateScore() {
+            document.getElementById('correct-count').textContent = correctMatches;
+            document.getElementById('incorrect-count').textContent = incorrectMatches;
+            document.getElementById('total-count').textContent = gameData.length;
+        }
+
+        // Verificar respuestas
+        function checkAnswers() {
+            const totalQuestions = gameData.length;
+            const matchedCount = Object.keys(matches).length;
+            
+            // Verificar si se han emparejado todas las preguntas
+            if (matchedCount < totalQuestions) {
+                showFeedback(`Tienes ${matchedCount} de ${totalQuestions} emparejados. ¡Completa todos para verificar!`, 'error');
+                return;
+            }
+            
+            // Calcular puntuación
+            const score = correctMatches;
+            const percentage = Math.round((score / totalQuestions) * 100);
+            
+            // Mostrar feedback
+            let message = '';
+            if (percentage === 100) {
+                message = `¡Perfecto! 🎉 Has acertado todas las preguntas (${score}/${totalQuestions}). ¡Eres un experto en Internet!`;
+                showFeedback(message, 'success');
+            } else if (percentage >= 80) {
+                message = `¡Excelente trabajo! ⭐ Has acertado ${score} de ${totalQuestions} preguntas (${percentage}%).`;
+                showFeedback(message, 'success');
+            } else if (percentage >= 60) {
+                message = `¡Bien hecho! 👍 Has acertado ${score} de ${totalQuestions} preguntas. Sigue practicando para mejorar.`;
+                showFeedback(message, 'success');
+            } else if (percentage >= 40) {
+                message = `Has acertado ${score} de ${totalQuestions} preguntas. Repasa los conceptos y vuelve a intentarlo.`;
+                showFeedback(message, 'error');
+            } else {
+                message = `Has acertado ${score} de ${totalQuestions} preguntas. Te recomendamos estudiar más sobre Internet y navegadores.`;
+                showFeedback(message, 'error');
+            }
+        }
+
+        // Mostrar mensaje de feedback
+        function showFeedback(message, type) {
+            const feedbackElement = document.getElementById('feedback');
+            feedbackElement.textContent = message;
+            feedbackElement.className = `feedback ${type}`;
+            
+            // Ocultar después de 6 segundos
+            setTimeout(() => {
+                feedbackElement.className = 'feedback';
+            }, 6000);
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            
+            // Event listeners para botones
+            document.getElementById('reset-btn').addEventListener('click', initGame);
+            document.getElementById('check-btn').addEventListener('click', checkAnswers);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Preguntas: Conceptos de Internet</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            border: 3px solid #fff;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #FF416C 0%, #FF4B2B 100%);
+            color: white;
+            padding: 30px 25px;
+            text-align: center;
+            border-bottom: 5px solid #d32f2f;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: linear-gradient(90deg, #36D1DC 0%, #5B86E5 100%);
+            border-bottom: 3px solid #2980b9;
+        }
+        
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            min-width: 100px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .question-container {
+            padding: 30px;
+        }
+        
+        .question-number {
+            background: linear-gradient(90deg, #8E2DE2 0%, #4A00E0 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            line-height: 1.5;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .answers-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+        
+        .answer-option {
+            padding: 18px;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            background-color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .answer-option:hover:not(.answered) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .answer-option.option-a:hover:not(.answered) {
+            border-color: #FF416C;
+        }
+        
+        .answer-option.option-b:hover:not(.answered) {
+            border-color: #36D1DC;
+        }
+        
+        .answer-option.option-c:hover:not(.answered) {
+            border-color: #8E2DE2;
+        }
+        
+        .answer-option.option-d:hover:not(.answered) {
+            border-color: #FF4B2B;
+        }
+        
+        .answer-option.selected {
+            border-width: 3px;
+            transform: scale(1.02);
+        }
+        
+        .answer-option.option-a.selected {
+            border-color: #FF416C;
+            background-color: rgba(255, 65, 108, 0.1);
+        }
+        
+        .answer-option.option-b.selected {
+            border-color: #36D1DC;
+            background-color: rgba(54, 209, 220, 0.1);
+        }
+        
+        .answer-option.option-c.selected {
+            border-color: #8E2DE2;
+            background-color: rgba(142, 45, 226, 0.1);
+        }
+        
+        .answer-option.option-d.selected {
+            border-color: #FF4B2B;
+            background-color: rgba(255, 75, 43, 0.1);
+        }
+        
+        .answer-option.correct {
+            background-color: rgba(46, 204, 113, 0.15);
+            border-color: #2ecc71;
+        }
+        
+        .answer-option.incorrect {
+            background-color: rgba(231, 76, 60, 0.15);
+            border-color: #e74c3c;
+        }
+        
+        .answer-option.answered {
+            cursor: default;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option-a .option-letter {
+            background: linear-gradient(135deg, #FF416C 0%, #FF4B2B 100%);
+        }
+        
+        .option-b .option-letter {
+            background: linear-gradient(135deg, #36D1DC 0%, #5B86E5 100%);
+        }
+        
+        .option-c .option-letter {
+            background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%);
+        }
+        
+        .option-d .option-letter {
+            background: linear-gradient(135deg, #f46b45 0%, #eea849 100%);
+        }
+        
+        .answer-option.correct .option-letter {
+            background: linear-gradient(135deg, #2ecc71 0%, #1abc9c 100%);
+        }
+        
+        .answer-option.incorrect .option-letter {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 30px;
+            background: linear-gradient(90deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-top: 3px solid #a5b1c2;
+        }
+        
+        button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        button i {
+            font-size: 1.2rem;
+        }
+        
+        #restart-btn {
+            background: linear-gradient(90deg, #FF416C 0%, #FF4B2B 100%);
+            color: white;
+        }
+        
+        #restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 65, 108, 0.4);
+        }
+        
+        #confirm-btn {
+            background: linear-gradient(90deg, #36D1DC 0%, #5B86E5 100%);
+            color: white;
+        }
+        
+        #confirm-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(54, 209, 220, 0.4);
+        }
+        
+        #confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #next-btn {
+            background: linear-gradient(90deg, #8E2DE2 0%, #4A00E0 100%);
+            color: white;
+        }
+        
+        #next-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(142, 45, 226, 0.4);
+        }
+        
+        #next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #finish-btn {
+            background: linear-gradient(90deg, #2ecc71 0%, #1abc9c 100%);
+            color: white;
+        }
+        
+        #finish-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(46, 204, 113, 0.4);
+        }
+        
+        .result-container {
+            display: none;
+            padding: 50px 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 400px;
+        }
+        
+        .result-title {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .score-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .score-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        .play-again-btn {
+            background: linear-gradient(90deg, #FF416C 0%, #FF4B2B 100%);
+            color: white;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(255, 65, 108, 0.4);
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #ecf0f1;
+            border-radius: 6px;
+            margin: 0 30px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #FF416C 0%, #FF4B2B 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            border-left: 6px solid #3498db;
+            display: none;
+            animation: fadeIn 0.6s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .explanation-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .correct-feedback {
+            background: linear-gradient(90deg, rgba(46, 204, 113, 0.9) 0%, rgba(39, 174, 96, 0.9) 100%);
+            color: white;
+            border: 2px solid #27ae60;
+        }
+        
+        .incorrect-feedback {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 0.9) 0%, rgba(192, 57, 43, 0.9) 100%);
+            color: white;
+            border: 2px solid #c0392b;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+                align-items: center;
+            }
+            
+            .info-item {
+                width: 80%;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .result-title {
+                font-size: 2rem;
+            }
+            
+            .score {
+                font-size: 4rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* Iconos */
+        .icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin-right: 8px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-globe-americas"></i> Juego de Preguntas: Internet</h1>
+            <p class="subtitle">Pon a prueba tus conocimientos sobre conceptos básicos de Internet</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Pregunta</div>
+                <div class="info-value" id="current-question">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Puntuación</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Correctas</div>
+                <div class="info-value" id="correct-count">0</div>
+            </div>
+        </div>
+        
+        <div id="game-container">
+            <div class="question-container">
+                <div class="question-number" id="question-number">Pregunta 1 de 11</div>
+                <h2 class="question-text" id="question-text"></h2>
+                
+                <div class="answers-container" id="answers-container">
+                    <!-- Las opciones de respuesta se generarán aquí -->
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="explanation" id="explanation">
+                    <div class="explanation-title"><i class="fas fa-lightbulb"></i> Explicación:</div>
+                    <div id="explanation-text"></div>
+                </div>
+                
+                <div class="controls">
+                    <button id="restart-btn"><i class="fas fa-redo"></i> Reiniciar</button>
+                    <button id="confirm-btn"><i class="fas fa-check-circle"></i> Confirmar</button>
+                    <button id="next-btn"><i class="fas fa-arrow-right"></i> Siguiente</button>
+                    <button id="finish-btn" style="display: none;"><i class="fas fa-flag-checkered"></i> Ver Resultados</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2 class="result-title"><i class="fas fa-trophy"></i> ¡Juego Completado!</h2>
+            <div class="score-container">
+                <div class="score" id="final-score">0</div>
+                <p class="score-text" id="result-text"></p>
+                <button class="play-again-btn" id="play-again-btn"><i class="fas fa-play-circle"></i> Jugar de Nuevo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Preguntas y respuestas actualizadas
+        const questions = [
+            {
+                question: "Internet se define principalmente como:",
+                answers: [
+                    "Un programa instalado en la computadora para ver videos.",
+                    "Una red mundial de computadoras conectadas entre sí, que permite compartir información y servicios.",
+                    "Un tipo de cable que se usa para conectar el monitor.",
+                    "Una aplicación específica para redes sociales."
+                ],
+                correct: 1,
+                explanation: "Internet es una red mundial de computadoras interconectadas que permite el intercambio de información y servicios entre usuarios de todo el mundo."
+            },
+            {
+                question: "¿Qué elementos físicos permiten que la información viaje a través de Internet?",
+                answers: [
+                    "Solo el teclado y el mouse de la computadora.",
+                    "Cables, antenas y satélites que conectan servidores y dispositivos.",
+                    "Exclusivamente las ondas de radio de la televisión.",
+                    "Los parlantes y micrófonos de los dispositivos."
+                ],
+                correct: 1,
+                explanation: "La infraestructura física de Internet incluye cables (de fibra óptica, coaxial, etc.), antenas, satélites y otros dispositivos que transmiten datos entre servidores y dispositivos."
+            },
+            {
+                question: "Cuando escribes una dirección web, tu computadora envía una solicitud a:",
+                answers: [
+                    "La impresora conectada en red.",
+                    "El monitor para que cambie de resolución.",
+                    "Un servidor que guarda la información de esa página web.",
+                    "El menú de inicio de Windows."
+                ],
+                correct: 2,
+                explanation: "Al ingresar una dirección web, tu dispositivo envía una solicitud a un servidor web que almacena los archivos de esa página para que puedan ser mostrados en tu navegador."
+            },
+            {
+                question: "¿Cuál de los siguientes NO es un ejemplo de servicio común de Internet mencionado?",
+                answers: [
+                    "La Web",
+                    "El correo electrónico.",
+                    "Las redes sociales.",
+                    "El software de edición de fotos instalado en el equipo."
+                ],
+                correct: 3,
+                explanation: "El software de edición de fotos instalado localmente en un equipo no es un servicio de Internet, ya que funciona sin necesidad de conexión a la red."
+            },
+            {
+                question: "Para acceder a Internet y visitar páginas web, necesitas:",
+                answers: [
+                    "Un programa de correo electrónico.",
+                    "Un sistema operativo específico.",
+                    "Un programa especial llamado navegador web.",
+                    "Una tarjeta gráfica de alta capacidad."
+                ],
+                correct: 2,
+                explanation: "Un navegador web es el software necesario para acceder a sitios web, interpretar el código HTML y mostrar el contenido de las páginas."
+            },
+            {
+                question: "¿Cuál de estos es un ejemplo de navegador web?",
+                answers: [
+                    "Google",
+                    "Microsoft Word",
+                    "Microsoft Edge",
+                    "Windows Media Player"
+                ],
+                correct: 2,
+                explanation: "Microsoft Edge es un navegador web desarrollado por Microsoft. Google es un buscador, no un navegador."
+            },
+            {
+                question: "La función principal de la barra de direcciones en un navegador es:",
+                answers: [
+                    "Mostrar el clima actual.",
+                    "Escribir la dirección web del sitio que quieres visitar y realizar búsquedas.",
+                    "Configurar el volumen del sonido.",
+                    "Organizar los favoritos por colores."
+                ],
+                correct: 1,
+                explanation: "La barra de direcciones permite ingresar direcciones URL para acceder a sitios web específicos, y también funciona como campo de búsqueda."
+            },
+            {
+                question: "Las pestañas en un navegador permiten:",
+                answers: [
+                    "Cambiar el diseño visual del programa.",
+                    "Abrir varias páginas web al mismo tiempo dentro de la misma ventana.",
+                    "Ver el historial de descargas.",
+                    "Bloquear páginas no deseadas."
+                ],
+                correct: 1,
+                explanation: "Las pestañas permiten tener múltiples páginas web abiertas en una sola ventana del navegador, facilitando la navegación entre ellas."
+            },
+            {
+                question: "La principal diferencia entre un navegador y un buscador es que:",
+                answers: [
+                    "El navegador es un dispositivo físico y el buscador es un programa.",
+                    "El navegador es el programa para entrar a Internet, y el buscador es una página web dentro de él que ayuda a encontrar información.",
+                    "El buscador es más rápido que el navegador.",
+                    "El navegador solo funciona en teléfonos, el buscador en computadoras."
+                ],
+                correct: 1,
+                explanation: "El navegador es el software que permite acceder a Internet y visualizar páginas web, mientras que un buscador es un sitio web específico (como Google) que ayuda a encontrar información en Internet."
+            },
+            {
+                question: "¿Cuál de las siguientes opciones es un ejemplo de buscador web?",
+                answers: [
+                    "Mozilla Firefox",
+                    "Google Chrome",
+                    "Google (el sitio de búsqueda)",
+                    "Microsoft Edge"
+                ],
+                correct: 2,
+                explanation: "Google como sitio de búsqueda es un buscador web. Firefox, Chrome y Edge son navegadores web."
+            },
+            {
+                question: "Un principio importante para el uso de Internet mencionado en el video es:",
+                answers: [
+                    "Descargar todos los archivos que se encuentren.",
+                    "Usarlo con responsabilidad, buscando información confiable y cuidando los datos personales.",
+                    "Conectarse únicamente desde un solo dispositivo.",
+                    "Evitar siempre el uso de redes sociales."
+                ],
+                correct: 1,
+                explanation: "Es fundamental usar Internet con responsabilidad, verificando la confiabilidad de la información y protegiendo los datos personales para una experiencia segura."
+            }
+        ];
+
+        // Variables del juego
+        let currentQuestion = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let userAnswers = new Array(questions.length).fill(-1);
+        let gameCompleted = false;
+        let currentQuestionAnswered = false;
+
+        // Elementos del DOM
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const answersContainerEl = document.getElementById('answers-container');
+        const currentQuestionEl = document.getElementById('current-question');
+        const scoreEl = document.getElementById('score');
+        const correctCountEl = document.getElementById('correct-count');
+        const progressEl = document.getElementById('progress');
+        const restartBtn = document.getElementById('restart-btn');
+        const confirmBtn = document.getElementById('confirm-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishBtn = document.getElementById('finish-btn');
+        const gameContainer = document.getElementById('game-container');
+        const resultContainer = document.getElementById('result-container');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultTextEl = document.getElementById('result-text');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const explanationEl = document.getElementById('explanation');
+        const explanationTextEl = document.getElementById('explanation-text');
+        const feedbackEl = document.getElementById('feedback');
+
+        // Función para mezclar las preguntas
+        function shuffleQuestions() {
+            // Guardamos las preguntas originales para poder reiniciar
+            if (!window.originalQuestions) {
+                window.originalQuestions = [...questions];
+            }
+            
+            // Mezclamos las preguntas
+            const shuffled = [...window.originalQuestions];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            // Actualizamos el array de preguntas
+            questions.length = 0;
+            questions.push(...shuffled);
+            
+            // Reiniciamos las respuestas del usuario
+            userAnswers = new Array(questions.length).fill(-1);
+        }
+
+        // Inicializar juego
+        function initGame() {
+            currentQuestion = 0;
+            score = 0;
+            correctAnswers = 0;
+            currentQuestionAnswered = false;
+            gameCompleted = false;
+            
+            // Mezclar preguntas
+            shuffleQuestions();
+            
+            updateScore();
+            showQuestion();
+            updateButtons();
+            
+            gameContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+        }
+
+        // Mostrar pregunta actual
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            
+            questionNumberEl.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            questionTextEl.textContent = question.question;
+            currentQuestionEl.textContent = currentQuestion + 1;
+            
+            // Actualizar barra de progreso
+            const progressPercentage = ((currentQuestion + 1) / questions.length) * 100;
+            progressEl.style.width = `${progressPercentage}%`;
+            
+            // Limpiar respuestas anteriores
+            answersContainerEl.innerHTML = '';
+            
+            // Ocultar feedback y explicación
+            feedbackEl.style.display = 'none';
+            explanationEl.style.display = 'none';
+            
+            // Crear botones de respuestas con colores diferentes
+            const letters = ['a', 'b', 'c', 'd'];
+            const optionClasses = ['option-a', 'option-b', 'option-c', 'option-d'];
+            
+            question.answers.forEach((answer, index) => {
+                const answerElement = document.createElement('div');
+                answerElement.className = `answer-option ${optionClasses[index]}`;
+                
+                // Si ya se respondió esta pregunta
+                if (userAnswers[currentQuestion] === index) {
+                    answerElement.classList.add('selected');
+                    
+                    // Si ya se confirmó la respuesta
+                    if (currentQuestionAnswered) {
+                        answerElement.classList.add('answered');
+                        
+                        // Mostrar si es correcta o incorrecta
+                        if (index === question.correct) {
+                            answerElement.classList.add('correct');
+                        } else if (userAnswers[currentQuestion] === index) {
+                            answerElement.classList.add('incorrect');
+                        }
+                    }
+                }
+                
+                answerElement.innerHTML = `
+                    <span class="option-letter">${letters[index].toUpperCase()}</span>
+                    <span class="option-text">${answer}</span>
+                `;
+                
+                // Solo permitir seleccionar si no se ha confirmado
+                if (!currentQuestionAnswered) {
+                    answerElement.addEventListener('click', () => selectAnswer(index));
+                }
+                
+                answersContainerEl.appendChild(answerElement);
+            });
+            
+            // Mostrar explicación si ya se confirmó
+            if (currentQuestionAnswered && userAnswers[currentQuestion] !== -1) {
+                explanationTextEl.textContent = question.explanation;
+                explanationEl.style.display = 'block';
+            }
+            
+            updateButtons();
+        }
+
+        // Seleccionar respuesta
+        function selectAnswer(answerIndex) {
+            if (currentQuestionAnswered) return;
+            
+            // Desmarcar todas las respuestas
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Marcar la respuesta seleccionada
+            userAnswers[currentQuestion] = answerIndex;
+            const selectedOption = document.querySelectorAll('.answer-option')[answerIndex];
+            selectedOption.classList.add('selected');
+            selectedOption.classList.add('pulse');
+            
+            // Eliminar la animación después de que termine
+            setTimeout(() => {
+                selectedOption.classList.remove('pulse');
+            }, 500);
+            
+            // Habilitar botón de confirmar
+            confirmBtn.disabled = false;
+        }
+
+        // Confirmar respuesta
+        function confirmAnswer() {
+            if (userAnswers[currentQuestion] === -1) return;
+            
+            const question = questions[currentQuestion];
+            const selectedAnswer = userAnswers[currentQuestion];
+            currentQuestionAnswered = true;
+            
+            // Deshabilitar todas las opciones de respuesta
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.add('answered');
+                option.style.cursor = 'default';
+            });
+            
+            // Mostrar resultado
+            if (selectedAnswer === question.correct) {
+                score += 10;
+                correctAnswers++;
+                updateScore();
+                
+                // Mostrar feedback positivo
+                feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i> ¡Correcto! +10 puntos';
+                feedbackEl.className = "feedback correct-feedback";
+            } else {
+                // Mostrar feedback negativo
+                feedbackEl.innerHTML = `<i class="fas fa-times-circle"></i> Incorrecto. La respuesta correcta es: ${question.answers[question.correct]}`;
+                feedbackEl.className = "feedback incorrect-feedback";
+                
+                // Resaltar respuesta correcta
+                document.querySelectorAll('.answer-option')[question.correct].classList.add('correct');
+            }
+            
+            feedbackEl.style.display = 'block';
+            
+            // Mostrar explicación
+            explanationTextEl.textContent = question.explanation;
+            explanationEl.style.display = 'block';
+            
+            // Actualizar botones
+            confirmBtn.disabled = true;
+            nextBtn.disabled = false;
+            
+            // Si es la última pregunta, mostrar botón de finalizar
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                finishBtn.style.display = 'inline-block';
+            }
+        }
+
+        // Ir a la siguiente pregunta
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                currentQuestionAnswered = false;
+                showQuestion();
+            }
+        }
+
+        // Mostrar resultados finales
+        function showResults() {
+            gameCompleted = true;
+            
+            // Calcular puntuación final
+            const maxScore = questions.length * 10;
+            const percentage = Math.round((score / maxScore) * 100);
+            
+            // Mostrar resultados
+            finalScoreEl.textContent = `${score}/${maxScore}`;
+            
+            // Mensaje según puntuación
+            let message = '';
+            if (percentage >= 90) {
+                message = '¡Excelente! Dominas completamente los conceptos básicos de Internet.';
+            } else if (percentage >= 70) {
+                message = '¡Muy bien! Tienes un buen conocimiento sobre Internet.';
+            } else if (percentage >= 50) {
+                message = 'Buen trabajo, pero hay algunos conceptos que podrías repasar.';
+            } else {
+                message = 'Es recomendable repasar los conceptos básicos de Internet.';
+            }
+            
+            resultTextEl.innerHTML = `<i class="fas fa-chart-bar"></i> Has respondido correctamente <strong>${correctAnswers}</strong> de <strong>${questions.length}</strong> preguntas.<br><br>${message}`;
+            
+            // Ocultar juego y mostrar resultados
+            gameContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+        }
+
+        // Actualizar puntuación
+        function updateScore() {
+            scoreEl.textContent = score;
+            correctCountEl.textContent = correctAnswers;
+        }
+
+        // Actualizar estado de botones
+        function updateButtons() {
+            // Habilitar botón de confirmar solo si hay respuesta seleccionada y no confirmada
+            confirmBtn.disabled = userAnswers[currentQuestion] === -1 || currentQuestionAnswered;
+            
+            // Habilitar botón siguiente solo si la pregunta está confirmada
+            nextBtn.disabled = !currentQuestionAnswered;
+            
+            // Mostrar botón de finalizar si es la última pregunta y está confirmada
+            if (currentQuestion === questions.length - 1 && currentQuestionAnswered) {
+                nextBtn.style.display = 'none';
+                finishBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                finishBtn.style.display = 'none';
+            }
+        }
+
+        // Event listeners
+        restartBtn.addEventListener('click', initGame);
+        confirmBtn.addEventListener('click', confirmAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        finishBtn.addEventListener('click', showResults);
+        playAgainBtn.addEventListener('click', initGame);
+
+        // Inicializar el juego
+        initGame();
+    </script>
+</body>
+</html>

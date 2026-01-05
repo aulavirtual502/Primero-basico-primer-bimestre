@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego Educativo: Seguridad Informática</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel h2 {
+            color: #2575fc;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f0f4ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel h2 i {
+            font-size: 1.5rem;
+        }
+        
+        #answers-panel h2 {
+            color: #8A2BE2;
+        }
+        
+        .items-container {
+            flex-grow: 1;
+            min-height: 400px;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9fbff;
+            border: 2px dashed #d1e0ff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #2575fc;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .answer-item {
+            border-left-color: #8A2BE2;
+        }
+        
+        .item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+        }
+        
+        .item.dragging {
+            opacity: 0.7;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .item.dropped {
+            cursor: default;
+            opacity: 0.9;
+        }
+        
+        .item.correct-match {
+            background-color: #e8f7ef;
+            border-left-color: #2ecc71;
+        }
+        
+        .item.incorrect-match {
+            background-color: #fdeded;
+            border-left-color: #e74c3c;
+        }
+        
+        .question-item {
+            background-color: #f9fbff;
+            border-left-color: #4169E1;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #4169E1;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+        
+        .drop-zone {
+            min-height: 80px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            text-align: center;
+            color: #888;
+            background-color: #fafafa;
+        }
+        
+        .drop-zone.has-answer {
+            border-style: solid;
+            border-color: #4169E1;
+            background-color: #f0f5ff;
+        }
+        
+        .dropped-answer {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #check-btn {
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            color: white;
+        }
+        
+        #check-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-board {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-top: 10px;
+        }
+        
+        .score-board h3 {
+            color: #2575fc;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #8A2BE2;
+        }
+        
+        .score-label {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+        
+        .feedback.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .instructions h3 {
+            color: #2575fc;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .match-indicator {
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+        
+        .match-correct {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .match-incorrect {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .panel {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .panel h2 {
+                font-size: 1.5rem;
+            }
+            
+            .score-container {
+                gap: 20px;
+            }
+            
+            .score-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Juego Educativo: Seguridad Informática</h1>
+            <p class="subtitle">Arrastra cada respuesta correcta a su pregunta correspondiente. ¡Pon a prueba tus conocimientos sobre seguridad digital!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="panel" id="answers-panel">
+                <h2><i class="fas fa-arrow-right"></i> Respuestas Correctas</h2>
+                <div class="items-container" id="answers-container">
+                    <!-- Las respuestas correctas se cargarán aquí -->
+                </div>
+            </div>
+            
+            <div class="panel" id="questions-panel">
+                <h2><i class="fas fa-question-circle"></i> Preguntas</h2>
+                <div class="items-container" id="questions-container">
+                    <!-- Las preguntas se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">
+                <i class="fas fa-redo-alt"></i> Reiniciar Juego
+            </button>
+            <button id="check-btn">
+                <i class="fas fa-check-circle"></i> Verificar Respuestas
+            </button>
+        </div>
+        
+        <div class="score-board">
+            <h3><i class="fas fa-chart-line"></i> Progreso</h3>
+            <div class="score-container">
+                <div class="score-item">
+                    <div class="score-value" id="correct-count">0</div>
+                    <div class="score-label">Correctas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="total-count">10</div>
+                    <div class="score-label">Total de Preguntas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="incorrect-count">0</div>
+                    <div class="score-label">Incorrectas</div>
+                </div>
+            </div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instrucciones</h3>
+            <ol>
+                <li>Arrastra cada respuesta correcta desde el panel izquierdo y suéltala sobre la pregunta correspondiente en el panel derecho.</li>
+                <li>Cada respuesta solo puede usarse una vez.</li>
+                <li>Haz clic en "Verificar Respuestas" para comprobar tus resultados.</li>
+                <li>Usa "Reiniciar Juego" para barajar las respuestas y empezar de nuevo.</li>
+                <li>Las respuestas correctas se mostrarán en verde y las incorrectas en rojo.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Datos del juego: preguntas y respuestas correctas (solo respuestas correctas)
+        const gameData = [
+            {
+                id: 1,
+                question: "¿Qué es un virus informático?",
+                correctAnswer: "Un tipo de software malicioso diseñado para infectar, replicarse e interferir con el funcionamiento normal de un sistema."
+            },
+            {
+                id: 2,
+                question: "El objetivo principal de un virus informático NO es:",
+                correctAnswer: "Mejorar la velocidad de conexión a Internet."
+            },
+            {
+                id: 3,
+                question: "Un método común de infección por virus es:",
+                correctAnswer: "Abrir archivos adjuntos en correos electrónicos sospechosos."
+            },
+            {
+                id: 4,
+                question: "¿Qué tipo de malware se disfraza de programa legítimo para abrir una 'puerta trasera' en el sistema?",
+                correctAnswer: "Troyano"
+            },
+            {
+                id: 5,
+                question: "El malware que cifra los archivos del usuario y exige un rescate para recuperarlos se llama:",
+                correctAnswer: "Ransomware"
+            },
+            {
+                id: 6,
+                question: "Un antivirus es un software diseñado para:",
+                correctAnswer: "Detectar, bloquear y eliminar malware para proteger el dispositivo."
+            },
+            {
+                id: 7,
+                question: "La función de 'Detección por Firmas' en un antivirus consiste en:",
+                correctAnswer: "Comparar los archivos del sistema con una base de datos de patrones de código de malware conocido."
+            },
+            {
+                id: 8,
+                question: "Una recomendación clave para la seguridad, además de tener un antivirus, es:",
+                correctAnswer: "No abrir correos o enlaces sospechosos y mantener el sistema operativo actualizado."
+            },
+            {
+                id: 9,
+                question: "¿Por qué es esencial mantener el software antivirus actualizado?",
+                correctAnswer: "Porque las amenazas evolucionan constantemente y el antivirus necesita reconocer el malware más reciente."
+            },
+            {
+                id: 10,
+                question: "¿Cuál es el antivirus incluido por defecto en Windows?",
+                correctAnswer: "Microsoft Defender"
+            }
+        ];
+
+        // Variables globales del juego
+        let allAnswers = [];
+        let questions = [];
+        let draggedItem = null;
+        let matches = {};
+        let correctMatches = 0;
+        let incorrectMatches = 0;
+
+        // Inicializar el juego
+        function initGame() {
+            // Crear array de todas las respuestas correctas
+            allAnswers = gameData.map(item => ({
+                id: item.id,
+                text: item.correctAnswer,
+                questionId: item.id
+            }));
+            
+            // Mezclar las respuestas aleatoriamente
+            allAnswers = allAnswers.sort(() => Math.random() - 0.5);
+            
+            // Crear array de preguntas
+            questions = gameData.map(item => ({
+                id: item.id,
+                text: item.question,
+                correctAnswerId: item.id,
+                correctAnswerText: item.correctAnswer
+            }));
+            
+            // Mezclar las preguntas
+            questions = questions.sort(() => Math.random() - 0.5);
+            
+            // Reiniciar emparejamientos
+            matches = {};
+            correctMatches = 0;
+            incorrectMatches = 0;
+            
+            // Actualizar la interfaz
+            renderGame();
+            updateScore();
+            
+            // Ocultar feedback
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        // Renderizar respuestas y preguntas
+        function renderGame() {
+            const answersContainer = document.getElementById('answers-container');
+            const questionsContainer = document.getElementById('questions-container');
+            
+            // Limpiar contenedores
+            answersContainer.innerHTML = '';
+            questionsContainer.innerHTML = '';
+            
+            // Renderizar respuestas (panel izquierdo) - SOLO RESPUESTAS CORRECTAS
+            allAnswers.forEach(answer => {
+                const answerElement = document.createElement('div');
+                answerElement.className = 'item answer-item';
+                answerElement.id = `answer-${answer.id}`;
+                answerElement.textContent = answer.text;
+                answerElement.draggable = true;
+                answerElement.dataset.id = answer.id;
+                answerElement.dataset.questionId = answer.questionId;
+                
+                // Si ya está emparejado, cambiar su estilo
+                const matchedQuestionId = Object.keys(matches).find(key => matches[key] === answer.id);
+                if (matchedQuestionId) {
+                    const isCorrect = answer.id.toString() === matchedQuestionId;
+                    
+                    answerElement.classList.add('dropped');
+                    answerElement.classList.add(isCorrect ? 'correct-match' : 'incorrect-match');
+                    
+                    const indicator = document.createElement('span');
+                    indicator.className = `match-indicator ${isCorrect ? 'match-correct' : 'match-incorrect'}`;
+                    indicator.textContent = isCorrect ? '✓' : '✗';
+                    answerElement.appendChild(indicator);
+                }
+                
+                answersContainer.appendChild(answerElement);
+            });
+            
+            // Renderizar preguntas (panel derecho)
+            questions.forEach(question => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'item question-item';
+                questionElement.id = `question-${question.id}`;
+                questionElement.dataset.id = question.id;
+                
+                // Crear contenido de la pregunta
+                const questionNumber = document.createElement('div');
+                questionNumber.className = 'question-number';
+                questionNumber.textContent = `Pregunta ${questions.indexOf(question) + 1}`;
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = question.text;
+                
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.id = `dropzone-${question.id}`;
+                dropZone.dataset.questionId = question.id;
+                
+                // Verificar si ya tiene una respuesta
+                const matchedAnswerId = matches[question.id];
+                if (matchedAnswerId) {
+                    const matchedAnswer = allAnswers.find(a => a.id == matchedAnswerId);
+                    dropZone.classList.add('has-answer');
+                    
+                    const droppedAnswer = document.createElement('div');
+                    droppedAnswer.className = 'dropped-answer';
+                    droppedAnswer.textContent = matchedAnswer.text;
+                    
+                    const isCorrect = matchedAnswerId == question.id;
+                    dropZone.style.borderColor = isCorrect ? '#2ecc71' : '#e74c3c';
+                    dropZone.style.backgroundColor = isCorrect ? '#e8f7ef' : '#fdeded';
+                    
+                    dropZone.appendChild(droppedAnswer);
+                } else {
+                    dropZone.textContent = 'Arrastra aquí la respuesta correcta';
+                }
+                
+                // Agregar elementos a la pregunta
+                questionElement.appendChild(questionNumber);
+                questionElement.appendChild(questionText);
+                questionElement.appendChild(dropZone);
+                
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // Agregar event listeners para arrastrar y soltar
+            setupDragAndDrop();
+        }
+
+        // Configurar eventos de arrastrar y soltar
+        function setupDragAndDrop() {
+            // Elementos arrastrables (respuestas)
+            const draggables = document.querySelectorAll('.answer-item');
+            const droppables = document.querySelectorAll('.drop-zone');
+            
+            // Eventos para elementos arrastrables
+            draggables.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+            
+            // Eventos para elementos donde se pueden soltar
+            droppables.forEach(item => {
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('dragenter', handleDragEnter);
+                item.addEventListener('dragleave', handleDragLeave);
+                item.addEventListener('drop', handleDrop);
+            });
+        }
+
+        // Manejadores de eventos de arrastrar y soltar
+        function handleDragStart(e) {
+            // Solo permitir arrastrar si no está ya emparejado
+            if (!this.classList.contains('dropped')) {
+                draggedItem = this;
+                this.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', this.dataset.id);
+            }
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedItem = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            // Solo resaltar si no tiene ya una respuesta
+            if (!this.classList.contains('has-answer')) {
+                this.style.backgroundColor = '#e6f0ff';
+            }
+        }
+
+        function handleDragLeave() {
+            if (!this.classList.contains('has-answer')) {
+                this.style.backgroundColor = '#fafafa';
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            // Solo permitir soltar si no tiene ya una respuesta
+            if (this.classList.contains('has-answer') || !draggedItem) return;
+            
+            const answerId = parseInt(draggedItem.dataset.id);
+            const questionId = parseInt(this.dataset.questionId);
+            
+            // Verificar si la respuesta ya está emparejada con otra pregunta
+            const existingMatch = Object.keys(matches).find(key => matches[key] == answerId);
+            if (existingMatch) {
+                // Eliminar el emparejamiento anterior
+                delete matches[existingMatch];
+            }
+            
+            // Guardar el nuevo emparejamiento
+            matches[questionId] = answerId;
+            
+            // Actualizar la interfaz
+            renderGame();
+            updateScore();
+        }
+
+        // Actualizar el marcador
+        function updateScore() {
+            // Calcular respuestas correctas e incorrectas
+            correctMatches = 0;
+            incorrectMatches = 0;
+            
+            Object.keys(matches).forEach(questionId => {
+                if (matches[questionId] == questionId) {
+                    correctMatches++;
+                } else {
+                    incorrectMatches++;
+                }
+            });
+            
+            document.getElementById('correct-count').textContent = correctMatches;
+            document.getElementById('incorrect-count').textContent = incorrectMatches;
+            document.getElementById('total-count').textContent = gameData.length;
+        }
+
+        // Verificar respuestas
+        function checkAnswers() {
+            const totalQuestions = gameData.length;
+            const matchedCount = Object.keys(matches).length;
+            
+            // Verificar si se han emparejado todas las preguntas
+            if (matchedCount < totalQuestions) {
+                showFeedback(`Tienes ${matchedCount} de ${totalQuestions} preguntas respondidas. ¡Completa todas para verificar!`, 'error');
+                return;
+            }
+            
+            // Calcular puntuación
+            const score = correctMatches;
+            const percentage = Math.round((score / totalQuestions) * 100);
+            
+            // Mostrar feedback
+            let message = '';
+            if (percentage === 100) {
+                message = `¡Excelente! Has acertado todas las preguntas (${score}/${totalQuestions}).`;
+                showFeedback(message, 'success');
+            } else if (percentage >= 70) {
+                message = `¡Buen trabajo! Has acertado ${score} de ${totalQuestions} preguntas (${percentage}%).`;
+                showFeedback(message, 'success');
+            } else if (percentage >= 50) {
+                message = `¡No está mal! Has acertado ${score} de ${totalQuestions} preguntas. Sigue practicando.`;
+                showFeedback(message, 'error');
+            } else {
+                message = `Has acertado ${score} de ${totalQuestions} preguntas. Repasa los conceptos y vuelve a intentarlo.`;
+                showFeedback(message, 'error');
+            }
+        }
+
+        // Mostrar mensaje de feedback
+        function showFeedback(message, type) {
+            const feedbackElement = document.getElementById('feedback');
+            feedbackElement.textContent = message;
+            feedbackElement.className = `feedback ${type}`;
+            
+            // Ocultar después de 5 segundos
+            setTimeout(() => {
+                feedbackElement.className = 'feedback';
+            }, 5000);
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            
+            // Event listeners para botones
+            document.getElementById('reset-btn').addEventListener('click', initGame);
+            document.getElementById('check-btn').addEventListener('click', checkAnswers);
+        });
+    </script>
+</body>
+</html>

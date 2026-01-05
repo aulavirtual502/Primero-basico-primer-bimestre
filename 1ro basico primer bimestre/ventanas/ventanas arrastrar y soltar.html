@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego: Arrastrar y Soltar - Ventanas en Windows</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2b8cc7 0%, #1e5799 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .answers-container, .questions-container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            min-height: 600px;
+        }
+        
+        .answers-container {
+            background: linear-gradient(135deg, #f8faff 0%, #e8f0ff 100%);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #1e5799;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #2b8cc7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .draggable-answer {
+            background-color: white;
+            border: 3px dashed #2b8cc7;
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 15px;
+            cursor: move;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e5799;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(43, 140, 199, 0.1);
+            position: relative;
+            user-select: none;
+        }
+        
+        .draggable-answer:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(43, 140, 199, 0.2);
+            background-color: #f0f7ff;
+        }
+        
+        .draggable-answer.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+        
+        .draggable-answer.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-style: solid;
+            background-color: #f5f5f5;
+            color: #888;
+        }
+        
+        .draggable-answer.correct {
+            border-color: #2ecc71;
+            background-color: #e8f7ef;
+            color: #155724;
+        }
+        
+        .draggable-answer.incorrect {
+            border-color: #e74c3c;
+            background-color: #fdeded;
+            color: #721c24;
+        }
+        
+        .question-item {
+            background-color: white;
+            border: 3px solid #e1e8ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .question-item.highlight {
+            border-color: #2b8cc7;
+            background-color: #f0f7ff;
+            box-shadow: 0 0 0 2px rgba(43, 140, 199, 0.2);
+        }
+        
+        .question-item.correct {
+            border-color: #2ecc71;
+            background-color: #e8f7ef;
+        }
+        
+        .question-item.incorrect {
+            border-color: #e74c3c;
+            background-color: #fdeded;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed #aaa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .drop-zone.highlight {
+            border-color: #2b8cc7;
+            background-color: rgba(43, 140, 199, 0.1);
+            color: #2b8cc7;
+        }
+        
+        .drop-zone.filled {
+            border-style: solid;
+            background-color: white;
+            text-align: left;
+            justify-content: flex-start;
+            color: #333;
+            font-style: normal;
+        }
+        
+        .drop-zone.correct {
+            border-color: #2ecc71;
+            background-color: #e8f7ef;
+        }
+        
+        .drop-zone.incorrect {
+            border-color: #e74c3c;
+            background-color: #fdeded;
+        }
+        
+        .dropped-answer {
+            font-weight: 600;
+            color: #1e5799;
+            font-size: 1.2rem;
+        }
+        
+        .result-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+        }
+        
+        .correct-icon {
+            color: #2ecc71;
+        }
+        
+        .incorrect-icon {
+            color: #e74c3c;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        #reset-btn {
+            background: linear-gradient(to right, #FF7F50, #FF6347);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e5799;
+            background-color: #f0f5ff;
+            padding: 12px 24px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .results-summary {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            display: none;
+            text-align: center;
+        }
+        
+        .results-summary h2 {
+            color: #1e5799;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2b8cc7, #1e5799);
+            color: white;
+            box-shadow: 0 10px 25px rgba(30, 87, 153, 0.3);
+        }
+        
+        .score-percentage {
+            font-size: 3.5rem;
+            font-weight: 800;
+        }
+        
+        .score-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .instructions h3 {
+            color: #1e5799;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .instructions ol {
+            padding-left: 25px;
+            line-height: 1.7;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .feedback-container {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback-correct {
+            background-color: #e8f7ef;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback-incorrect {
+            background-color: #fdeded;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            display: block;
+        }
+        
+        .feedback-final {
+            background: linear-gradient(to right, #f0f5ff, #f7f0ff);
+            color: #333;
+            border: 2px solid #2b8cc7;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .game-area {
+                gap: 20px;
+            }
+            
+            .answers-container, .questions-container {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .draggable-answer {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .score-percentage {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .draggable-answer {
+                font-size: 1rem;
+                padding: 12px;
+            }
+            
+            .result-icon {
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                margin-left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-window-restore"></i> Arrastrar y Soltar: Ventanas en Windows</h1>
+            <p class="subtitle">Arrastra cada respuesta del lado izquierdo y suéltala en la pregunta correspondiente del lado derecho. Verás inmediatamente si es correcta o incorrecta.</p>
+        </header>
+        
+        <div class="score-display" id="score-display">
+            <i class="fas fa-star"></i> Puntuación: <span id="score">0</span>/8
+        </div>
+        
+        <div class="game-area">
+            <!-- Columna izquierda: Respuestas para arrastrar -->
+            <div class="answers-container">
+                <h2 class="section-title"><i class="fas fa-hand-point-up"></i> Respuestas</h2>
+                <div id="answers-list">
+                    <!-- Las respuestas se generarán aquí con JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Columna derecha: Preguntas donde soltar -->
+            <div class="questions-container">
+                <h2 class="section-title"><i class="fas fa-question-circle"></i> Preguntas</h2>
+                <div id="questions-list">
+                    <!-- Las preguntas se generarán aquí con JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">
+                <i class="fas fa-redo-alt"></i> Reiniciar Juego
+            </button>
+        </div>
+        
+        <div class="feedback-container" id="feedback-container">
+            <!-- El feedback se mostrará aquí -->
+        </div>
+        
+        <div class="results-summary" id="results-summary">
+            <h2><i class="fas fa-trophy"></i> Resultados Finales</h2>
+            <div class="score-circle">
+                <div class="score-percentage" id="final-percentage">0%</div>
+                <div class="score-text" id="final-score">0/8</div>
+            </div>
+            
+            <button id="play-again-btn" style="margin-top: 30px;">
+                <i class="fas fa-play-circle"></i> Jugar Nuevamente
+            </button>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instrucciones</h3>
+            <ol>
+                <li>Lee cada pregunta cuidadosamente en el lado derecho.</li>
+                <li>Arrastra la respuesta correcta desde el lado izquierdo y suéltala en el área designada de cada pregunta.</li>
+                <li>Inmediatamente verás si la respuesta es correcta (verde) o incorrecta (rojo).</li>
+                <li>Cada respuesta solo puede ser utilizada una vez.</li>
+                <li>Intenta completar todas las 8 preguntas correctamente.</li>
+                <li>Puedes reiniciar el juego en cualquier momento con el botón correspondiente.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Datos del juego: preguntas y respuestas correctas
+        const gameData = [
+            {
+                id: 1,
+                question: "¿Qué elemento de una ventana muestra el nombre del programa o documento que se está utilizando?",
+                correctAnswer: "La barra de título en la parte superior."
+            },
+            {
+                id: 2,
+                question: "Los tres botones ubicados en la esquina superior derecha de una ventana típica son:",
+                correctAnswer: "Minimizar, Maximizar y Cerrar."
+            },
+            {
+                id: 3,
+                question: "La función del botón 'Minimizar' es:",
+                correctAnswer: "Reducir la ventana y guardarla en la barra de tareas, sin cerrar el programa."
+            },
+            {
+                id: 4,
+                question: "Para restaurar una ventana que ha sido minimizada, la acción correcta es:",
+                correctAnswer: "Hacer clic en el ícono correspondiente del programa en la barra de tareas."
+            },
+            {
+                id: 5,
+                question: "¿Qué sucede al hacer clic en el botón 'Maximizar' de una ventana?",
+                correctAnswer: "La ventana ocupa toda la pantalla disponible."
+            },
+            {
+                id: 6,
+                question: "Una forma de cambiar rápidamente entre varios programas que están abiertos al mismo tiempo es:",
+                correctAnswer: "Hacer clic en el ícono del programa que se desea usar en la barra de tareas."
+            },
+            {
+                id: 7,
+                question: "La técnica que permite ver dos aplicaciones a la vez, ajustando cada una a la mitad de la pantalla, consiste en:",
+                correctAnswer: "Arrastrar una ventana hacia uno de los lados (izquierdo o derecho) de la pantalla."
+            },
+            {
+                id: 8,
+                question: "¿Qué acción realiza el botón 'Cerrar' (X) en una ventana?",
+                correctAnswer: "Cierra la ventana y finaliza el programa asociado a ella."
+            }
+        ];
+
+        // Variables globales del juego
+        let draggedElement = null;
+        let score = 0;
+        let gameCompleted = false;
+        let droppedAnswers = {};
+        
+        // Inicializar el juego
+        function initGame() {
+            // Reiniciar variables
+            draggedElement = null;
+            score = 0;
+            gameCompleted = false;
+            droppedAnswers = {};
+            
+            // Actualizar puntuación
+            updateScore();
+            
+            // Mezclar las preguntas aleatoriamente
+            const shuffledQuestions = [...gameData].sort(() => Math.random() - 0.5);
+            
+            // Obtener solo las respuestas correctas
+            const correctAnswers = shuffledQuestions.map(q => q.correctAnswer);
+            
+            // Mezclar también las respuestas
+            const shuffledAnswers = [...correctAnswers].sort(() => Math.random() - 0.5);
+            
+            // Generar las respuestas arrastrables (solo las correctas)
+            generateDraggableAnswers(shuffledAnswers);
+            
+            // Generar las preguntas con zonas de soltado
+            generateQuestions(shuffledQuestions);
+            
+            // Ocultar resultados y mostrar el juego
+            document.getElementById('results-summary').style.display = 'none';
+            document.getElementById('feedback-container').style.display = 'none';
+            
+            // Añadir eventos de arrastrar y soltar
+            setupDragAndDrop();
+        }
+        
+        // Generar respuestas arrastrables
+        function generateDraggableAnswers(answers) {
+            const answersList = document.getElementById('answers-list');
+            answersList.innerHTML = '';
+            
+            answers.forEach((answer, index) => {
+                const answerElement = document.createElement('div');
+                answerElement.className = 'draggable-answer';
+                answerElement.draggable = true;
+                answerElement.dataset.id = `answer-${index}`;
+                answerElement.dataset.value = answer;
+                answerElement.innerHTML = `
+                    <span class="answer-text">${answer}</span>
+                `;
+                
+                answersList.appendChild(answerElement);
+            });
+        }
+        
+        // Generar preguntas con zonas de soltado
+        function generateQuestions(questions) {
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = '';
+            
+            questions.forEach((question) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-item';
+                questionElement.dataset.id = question.id;
+                questionElement.dataset.correctAnswer = question.correctAnswer;
+                
+                questionElement.innerHTML = `
+                    <div class="question-text">${question.question}</div>
+                    <div class="drop-zone" data-question-id="${question.id}">
+                        <span class="drop-text">Arrastra aquí la respuesta</span>
+                    </div>
+                `;
+                
+                questionsList.appendChild(questionElement);
+            });
+        }
+        
+        // Configurar eventos de arrastrar y soltar
+        function setupDragAndDrop() {
+            // Elementos arrastrables
+            const draggables = document.querySelectorAll('.draggable-answer');
+            
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', handleDragStart);
+                draggable.addEventListener('dragend', handleDragEnd);
+            });
+            
+            // Zonas de soltado
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            dropZones.forEach(dropZone => {
+                dropZone.addEventListener('dragover', handleDragOver);
+                dropZone.addEventListener('dragenter', handleDragEnter);
+                dropZone.addEventListener('dragleave', handleDragLeave);
+                dropZone.addEventListener('drop', handleDrop);
+            });
+        }
+        
+        // Manejar inicio del arrastre
+        function handleDragStart(e) {
+            if (this.classList.contains('used')) {
+                e.preventDefault();
+                return;
+            }
+            
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.dataset.id);
+            
+            // Resaltar las zonas de soltado
+            const dropZones = document.querySelectorAll('.drop-zone:not(.filled)');
+            dropZones.forEach(zone => {
+                zone.classList.add('highlight');
+            });
+        }
+        
+        // Manejar fin del arrastre
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            
+            // Quitar resaltado de las zonas de soltado
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                zone.classList.remove('highlight');
+            });
+        }
+        
+        // Permitir soltar en la zona
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+        
+        // Resaltar zona cuando el elemento arrastrado entra
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (!this.classList.contains('filled')) {
+                this.classList.add('highlight');
+                
+                // Resaltar también el contenedor de la pregunta
+                const questionItem = this.closest('.question-item');
+                if (questionItem) {
+                    questionItem.classList.add('highlight');
+                }
+            }
+        }
+        
+        // Quitar resaltado cuando el elemento arrastrado sale
+        function handleDragLeave() {
+            this.classList.remove('highlight');
+            
+            // Quitar resaltado del contenedor de la pregunta
+            const questionItem = this.closest('.question-item');
+            if (questionItem) {
+                questionItem.classList.remove('highlight');
+            }
+        }
+        
+        // Manejar soltado del elemento
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            if (!draggedElement || this.classList.contains('filled')) {
+                return;
+            }
+            
+            // Obtener datos del elemento arrastrado
+            const draggedId = e.dataTransfer.getData('text/plain');
+            const dragged = document.querySelector(`[data-id="${draggedId}"]`);
+            
+            if (!dragged) return;
+            
+            // Marcar la respuesta como usada
+            dragged.classList.add('used');
+            dragged.setAttribute('draggable', 'false');
+            
+            // Obtener información de la pregunta
+            const questionId = this.dataset.questionId;
+            const questionItem = this.closest('.question-item');
+            const correctAnswer = questionItem.dataset.correctAnswer;
+            const userAnswer = dragged.dataset.value;
+            
+            // Determinar si la respuesta es correcta
+            const isCorrect = userAnswer === correctAnswer;
+            
+            // Actualizar puntuación si es correcta
+            if (isCorrect) {
+                score++;
+                updateScore();
+            }
+            
+            // Guardar la respuesta del usuario
+            droppedAnswers[questionId] = {
+                userAnswer: userAnswer,
+                correctAnswer: correctAnswer,
+                isCorrect: isCorrect
+            };
+            
+            // Actualizar la zona de soltado
+            this.classList.remove('highlight');
+            this.classList.add('filled');
+            
+            // Añadir clase correcta/incorrecta a la zona de soltado
+            if (isCorrect) {
+                this.classList.add('correct');
+                this.classList.remove('incorrect');
+                questionItem.classList.add('correct');
+                questionItem.classList.remove('incorrect');
+                dragged.classList.add('correct');
+                dragged.classList.remove('incorrect');
+            } else {
+                this.classList.add('incorrect');
+                this.classList.remove('correct');
+                questionItem.classList.add('incorrect');
+                questionItem.classList.remove('correct');
+                dragged.classList.add('incorrect');
+                dragged.classList.remove('correct');
+            }
+            
+            this.innerHTML = `
+                <span class="dropped-answer">${userAnswer}</span>
+                <span class="result-icon ${isCorrect ? 'correct-icon' : 'incorrect-icon'}">
+                    <i class="fas fa-${isCorrect ? 'check' : 'times'}"></i>
+                </span>
+            `;
+            
+            // Quitar resaltado del contenedor de la pregunta
+            questionItem.classList.remove('highlight');
+            
+            // Mostrar feedback inmediato
+            showImmediateFeedback(isCorrect);
+            
+            // Limpiar la referencia al elemento arrastrado
+            draggedElement = null;
+            
+            // Verificar si todas las preguntas han sido respondidas
+            checkIfAllAnswered();
+        }
+        
+        // Mostrar feedback inmediato
+        function showImmediateFeedback(isCorrect) {
+            let message = '';
+            let type = '';
+            
+            if (isCorrect) {
+                message = '¡Correcto! Has seleccionado la respuesta adecuada.';
+                type = 'correct';
+            } else {
+                message = 'Incorrecto. Intenta con otra respuesta.';
+                type = 'incorrect';
+            }
+            
+            showFeedback(message, type);
+        }
+        
+        // Verificar si todas las preguntas han sido respondidas
+        function checkIfAllAnswered() {
+            const totalQuestions = gameData.length;
+            const answeredQuestions = Object.keys(droppedAnswers).length;
+            
+            if (answeredQuestions === totalQuestions) {
+                // Mostrar resultados finales
+                setTimeout(() => {
+                    showFinalResults();
+                }, 1000);
+            }
+        }
+        
+        // Mostrar resultados finales
+        function showFinalResults() {
+            gameCompleted = true;
+            
+            // Calcular porcentaje
+            const percentage = Math.round((score / gameData.length) * 100);
+            
+            // Actualizar resultados
+            document.getElementById('final-percentage').textContent = `${percentage}%`;
+            document.getElementById('final-score').textContent = `${score}/${gameData.length}`;
+            
+            // Mostrar mensaje según la puntuación
+            let message = '';
+            if (percentage === 100) {
+                message = '¡Excelente! Has acertado todas las preguntas.';
+            } else if (percentage >= 70) {
+                message = '¡Muy bien! Tienes un buen conocimiento sobre ventanas en Windows.';
+            } else if (percentage >= 50) {
+                message = 'Buen trabajo, pero puedes mejorar.';
+            } else {
+                message = 'Sigue practicando para mejorar tus conocimientos.';
+            }
+            
+            showFeedback(`Juego completado. ${message}`, 'final');
+            
+            // Mostrar resumen de resultados
+            setTimeout(() => {
+                document.getElementById('results-summary').style.display = 'block';
+            }, 1500);
+        }
+        
+        // Actualizar puntuación en pantalla
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+        
+        // Mostrar feedback
+        function showFeedback(message, type) {
+            const feedbackContainer = document.getElementById('feedback-container');
+            feedbackContainer.textContent = message;
+            feedbackContainer.className = `feedback-container feedback-${type}`;
+            feedbackContainer.style.display = 'block';
+            
+            // Ocultar después de 3 segundos si no es el feedback final
+            if (type !== 'final') {
+                setTimeout(() => {
+                    feedbackContainer.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar juego
+            initGame();
+            
+            // Event listeners para botones
+            document.getElementById('reset-btn').addEventListener('click', initGame);
+            document.getElementById('play-again-btn').addEventListener('click', initGame);
+        });
+    </script>
+</body>
+</html>
